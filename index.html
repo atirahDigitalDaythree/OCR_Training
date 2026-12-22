@@ -1,29 +1,1271 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeuroOCR | Document AI</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="/static/style.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+
+    <title>NeuroOCR V33 | Intelligent Document AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #315dcc;
+            --primary-dark: #2449a5;
+            --background: #f5f7fb;
+            --surface: #ffffff;
+            --text: #182230;
+            --muted: #718096;
+            --border: #e2e8f0;
+            --success: #16845b;
+            --warning: #b7791f;
+            --danger: #c53030;
+        }
+
+        body {
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .navbar {
+            height: 70px;
+            padding: 0 5%;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .version {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .system-status {
+            font-size: 13px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22a06b;
+        }
+
+        .container {
+            width: min(1400px, 92%);
+            margin: 38px auto;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: clamp(27px, 4vw, 36px);
+            letter-spacing: -1.5px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 390px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(30, 50, 80, .035);
+        }
+
+        .panel-title {
+            font-size: 17px;
+            font-weight: 750;
+            margin-bottom: 20px;
+        }
+
+        .dropzone {
+            border: 2px dashed #bdc9db;
+            background: #f8faff;
+            border-radius: 13px;
+            min-height: 210px;
+            padding: 28px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--primary);
+            background: #f0f5ff;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .dropzone strong {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .dropzone small {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            padding: 12px;
+            background: #f4f7fc;
+            border-radius: 9px;
+            margin-top: 12px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            margin-top: 23px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 650;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            outline: none;
+            color: var(--text);
+        }
+
+        .form-select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 12px 17px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            margin-top: 23px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f3f6fa;
+        }
+
+        .privacy-note {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 17px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: #edf0f5;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        .badge.success {
+            background: #e2f5eb;
+            color: var(--success);
+        }
+
+        .badge.warning {
+            background: #fff4db;
+            color: var(--warning);
+        }
+
+        .badge.danger {
+            background: #fde8e8;
+            color: var(--danger);
+        }
+
+        .empty-state {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            color: var(--muted);
+            gap: 12px;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+        }
+
+        .preview {
+            display: none;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f4f6fa;
+            padding: 10px;
+        }
+
+        .preview img {
+            display: block;
+            max-height: 300px;
+            max-width: 100%;
+            margin: auto;
+            object-fit: contain;
+        }
+
+        .preview iframe {
+            width: 100%;
+            height: 300px;
+            border: 0;
+        }
+
+        .processing {
+            display: none;
+            padding: 22px;
+            background: #f6f8ff;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .processing-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .progress-track {
+            height: 6px;
+            background: #dce5f7;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0;
+            height: 100%;
+            background: var(--primary);
+            transition: width .3s;
+        }
+
+        .processing-text {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 9px;
+        }
+
+        .warning-box {
+            display: none;
+            padding: 14px;
+            border: 1px solid #f1d39a;
+            background: #fffaf0;
+            color: #875b12;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 17px;
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .meta-card {
+            padding: 13px;
+            background: #f7f9fc;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .meta-label {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 6px;
+        }
+
+        .meta-value {
+            font-size: 13px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .result-content {
+            display: none;
+        }
+
+        .result-content h3 {
+            font-size: 13px;
+            margin: 20px 0 10px;
+        }
+
+        .json-output {
+            background: #111c2d;
+            color: #d8e6fa;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.65;
+            overflow: auto;
+            max-height: 440px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .error-box {
+            display: none;
+            padding: 15px;
+            border-radius: 9px;
+            background: #fff0f0;
+            color: var(--danger);
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        @media(max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .navbar {
+                padding: 0 4%;
+            }
+
+            .system-status {
+                font-size: 11px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .metadata {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<nav class="navbar bg-white border-bottom px-4"><a class="navbar-brand fw-bold" href="/">◈ NeuroOCR</a><span class="small text-secondary">Document AI Workspace · V33</span></nav>
-<main class="container py-5">
-<div class="mb-4"><div class="eyebrow">DOCUMENT INTELLIGENCE</div><h1 class="fw-bold mt-2">Extract information with confidence.</h1><p class="text-secondary">Upload a document to read, classify and validate its contents.</p></div>
-<div class="row g-4">
-<div class="col-lg-5"><section class="panel p-4">
-<h5 class="fw-bold mb-3">Upload document</h5>
-<form id="ocrForm">
-<label class="dropzone w-100 text-center p-4" for="file"><div class="fs-1">⇧</div><strong>Choose a document</strong><div class="small text-secondary">JPG, PNG, WEBP or PDF · Max 10 MB</div><input id="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required hidden></label>
-<div id="fileName" class="small text-secondary mt-2">No file selected</div>
-<label class="form-label mt-3">Document profile</label>
-<select class="form-select" id="profile"><option value="auto">Auto detect</option><option value="malaysia_mykad">Malaysia MyKad</option><option value="malaysia_mypr">Malaysia MyPR</option><option value="malaysia_passport">Malaysia Passport</option><option value="international_td3_passport">International Passport / TD3</option><option value="malaysia_driving_licence">Malaysia Driving Licence</option><option value="cidb_certificate">CIDB Certificate</option><option value="ssm_document">SSM Document</option><option value="invoice_receipt">Invoice / Receipt</option><option value="form_application">Form / Application</option><option value="general_document">General Document</option></select>
-<button class="btn btn-primary w-100 mt-4" id="submitBtn">Run OCR</button>
-</form><div class="small text-secondary mt-3">Sensitive documents are processed temporarily and are not saved by this starter app.</div>
-</section></div>
-<div class="col-lg-7"><section class="panel p-4 h-100"><div class="d-flex justify-content-between"><h5 class="fw-bold">Extraction results</h5><span id="status" class="badge text-bg-secondary">Waiting</span></div>
-<div id="message" class="text-secondary py-5 text-center">Your extracted document information will appear here.</div>
-<pre id="result" class="result d-none"></pre>
-<div class="d-flex gap-2 flex-wrap"><button id="copyBtn" class="btn btn-outline-secondary btn-sm" disabled>Copy JSON</button><button id="downloadBtn" class="btn btn-outline-secondary btn-sm" disabled>Download JSON</button></div>
-</section></div></div>
-</main><script src="/static/app.js"></script></body></html>
+
+<header class="navbar">
+    <div>
+        <div class="brand">◈ Neuro<span>OCR</span></div>
+        <div class="version">INTELLIGENT DOCUMENT AI · V33</div>
+    </div>
+
+    <div class="system-status">
+        <span class="status-dot"></span>
+        <span id="systemStatus">Connecting...</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <div class="eyebrow">DOCUMENT INTELLIGENCE PLATFORM</div>
+        <h1>Intelligent Document Extraction</h1>
+        <p class="subtitle">
+            Upload, recognise, extract and validate information
+            from your documents in one workspace.
+        </p>
+    </section>
+
+    <div class="dashboard">
+
+        <!-- LEFT: UPLOAD -->
+
+        <section class="panel">
+
+            <h2 class="panel-title">Upload Document</h2>
+
+            <label class="dropzone" id="dropzone" for="fileInput">
+
+                <div class="upload-icon">⇧</div>
+
+                <strong>Drag and drop your document</strong>
+
+                <small>
+                    or click here to browse files<br>
+                    JPG · JPEG · PNG · WEBP · PDF<br>
+                    Maximum file size: 10 MB
+                </small>
+
+            </label>
+
+            <input
+                type="file"
+                id="fileInput"
+                class="file-input"
+                accept=".jpg,.jpeg,.png,.webp,.pdf"
+            >
+
+            <div class="file-info" id="fileInfo"></div>
+
+            <div class="form-group">
+
+                <label class="form-label" for="profile">
+                    Document Profile
+                </label>
+
+                <select id="profile" class="form-select">
+
+                    <option value="auto">Auto Detect</option>
+
+                    <option value="malaysia_mykad">
+                        Malaysia MyKad
+                    </option>
+
+                    <option value="malaysia_mypr">
+                        Malaysia MyPR
+                    </option>
+
+                    <option value="malaysia_passport">
+                        Malaysia Passport
+                    </option>
+
+                    <option value="international_td3_passport">
+                        International Passport / ICAO TD3
+                    </option>
+
+                    <option value="malaysia_driving_licence">
+                        Malaysia Driving Licence
+                    </option>
+
+                    <option value="cidb_certificate">
+                        CIDB Certificate
+                    </option>
+
+                    <option value="ssm_document">
+                        SSM Document
+                    </option>
+
+                    <option value="invoice_receipt">
+                        Invoice / Receipt
+                    </option>
+
+                    <option value="form_application">
+                        Form / Application
+                    </option>
+
+                    <option value="general_document">
+                        General Document
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="processBtn"
+                disabled
+            >
+                Run OCR Extraction →
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-outline"
+                id="resetBtn"
+                style="width:100%;margin-top:10px"
+            >
+                Reset Workspace
+            </button>
+
+            <p class="privacy-note">
+                Privacy notice: Files are temporarily processed by
+                the backend. This starter application does not
+                intentionally retain uploaded files. Use only
+                authorised documents and verify extracted results.
+            </p>
+
+        </section>
+
+        <!-- RIGHT: RESULTS -->
+
+        <section class="panel">
+
+            <div class="result-header">
+
+                <h2 class="panel-title" style="margin:0">
+                    Extraction Results
+                </h2>
+
+                <span class="badge" id="resultBadge">
+                    Waiting
+                </span>
+
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+
+            <div class="preview" id="preview"></div>
+
+            <div class="processing" id="processing">
+
+                <div class="processing-title" id="processingTitle">
+                    Processing document...
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <div class="processing-text" id="processingText">
+                    Sending document to OCR engine...
+                </div>
+
+            </div>
+
+            <div class="warning-box" id="warningBox"></div>
+
+            <div class="empty-state" id="emptyState">
+
+                <div class="empty-icon">▤</div>
+
+                <strong>No document processed yet</strong>
+
+                <p style="font-size:12px">
+                    Upload a document and click Run OCR Extraction
+                    to view the results.
+                </p>
+
+            </div>
+
+            <div class="result-content" id="resultContent">
+
+                <div class="metadata">
+
+                    <div class="meta-card">
+                        <div class="meta-label">DOCUMENT TYPE</div>
+                        <div class="meta-value" id="documentType">-</div>
+                    </div>
+
+                    <div class="meta-card">
+                        <div class="meta-label">CLASSIFICATION SCORE</div>
+                        <div class="meta-value" id="classification">-</div>
+                    </div>
+
+                    <div class="meta-card">
+                        <div class="meta-label">PROCESSING TIME</div>
+                        <div class="meta-value" id="processingTime">-</div>
+                    </div>
+
+                </div>
+
+                <h3>Structured JSON Output</h3>
+
+                <pre class="json-output" id="jsonOutput"></pre>
+
+                <div class="action-row">
+
+                    <button class="btn btn-outline" id="copyBtn">
+                        Copy JSON
+                    </button>
+
+                    <button class="btn btn-outline" id="downloadBtn">
+                        Download JSON
+                    </button>
+
+                    <button class="btn btn-outline" id="textBtn">
+                        Download Text
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    NeuroOCR V33 · Intelligent Document AI Platform
+    <br>
+    OCR results require human verification before critical use.
+</footer>
+
+<script>
+
+    // ==========================================
+    // APPLICATION CONFIGURATION
+    // ==========================================
+
+    const API_URL = "/api/ocr";
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    let selectedFile = null;
+    let latestResult = null;
+    let previewUrl = null;
+
+    // ==========================================
+    // DOM ELEMENTS
+    // ==========================================
+
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+    const fileInfo = document.getElementById("fileInfo");
+
+    const processBtn = document.getElementById("processBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const profileSelect = document.getElementById("profile");
+
+    const preview = document.getElementById("preview");
+    const processing = document.getElementById("processing");
+    const progressBar = document.getElementById("progressBar");
+
+    const emptyState = document.getElementById("emptyState");
+    const resultContent = document.getElementById("resultContent");
+
+    const resultBadge = document.getElementById("resultBadge");
+    const errorBox = document.getElementById("errorBox");
+    const warningBox = document.getElementById("warningBox");
+
+    const jsonOutput = document.getElementById("jsonOutput");
+
+    // ==========================================
+    // SYSTEM HEALTH CHECK
+    // ==========================================
+
+    async function checkSystem() {
+
+        const status = document.getElementById("systemStatus");
+
+        try {
+
+            const response = await fetch("/health");
+
+            if (!response.ok) {
+                throw new Error("Backend unavailable");
+            }
+
+            const data = await response.json();
+
+            status.textContent = data.status === "ok"
+                ? "System Online"
+                : "System Unavailable";
+
+        } catch (error) {
+
+            status.textContent = "Backend Offline";
+
+        }
+
+    }
+
+    checkSystem();
+
+    // ==========================================
+    // FILE VALIDATION
+    // ==========================================
+
+    function validateFile(file) {
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "application/pdf"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Unsupported file type. Please select JPG, PNG, WEBP or PDF.");
+            return false;
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            alert("File exceeds the maximum 10 MB upload limit.");
+            return false;
+        }
+
+        return true;
+
+    }
+
+    // ==========================================
+    // FILE SELECTION
+    // ==========================================
+
+    fileInput.addEventListener("change", function () {
+
+        if (this.files.length > 0) {
+            handleFile(this.files[0]);
+        }
+
+    });
+
+    function handleFile(file) {
+
+        if (!validateFile(file)) {
+            fileInput.value = "";
+            return;
+        }
+
+        selectedFile = file;
+        latestResult = null;
+
+        processBtn.disabled = false;
+
+        fileInfo.style.display = "block";
+
+        fileInfo.innerHTML = `
+            <strong>${escapeHTML(file.name)}</strong>
+            Size: ${(file.size / 1024).toFixed(2)} KB
+            <br>
+            Type: ${escapeHTML(file.type)}
+        `;
+
+        errorBox.style.display = "none";
+        warningBox.style.display = "none";
+
+        resultContent.style.display = "none";
+        emptyState.style.display = "none";
+
+        showPreview(file);
+
+        resultBadge.textContent = "Ready";
+        resultBadge.className = "badge";
+
+    }
+
+    // ==========================================
+    // SAFE HTML TEXT
+    // ==========================================
+
+    function escapeHTML(value) {
+
+        return String(value).replace(/[&<>"']/g, function (char) {
+
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+
+        });
+
+    }
+
+    // ==========================================
+    // DOCUMENT PREVIEW
+    // ==========================================
+
+    function showPreview(file) {
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        preview.style.display = "block";
+
+        if (file.type === "application/pdf") {
+
+            preview.innerHTML = `
+                <iframe
+                    src="${previewUrl}"
+                    title="Document preview"
+                ></iframe>
+            `;
+
+        } else {
+
+            const image = document.createElement("img");
+
+            image.src = previewUrl;
+            image.alt = "Uploaded document preview";
+
+            preview.replaceChildren(image);
+
+        }
+
+    }
+
+    // ==========================================
+    // DRAG AND DROP
+    // ==========================================
+
+    ["dragenter", "dragover"].forEach(eventName => {
+
+        dropzone.addEventListener(eventName, function (event) {
+
+            event.preventDefault();
+            dropzone.classList.add("dragover");
+
+        });
+
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+
+        dropzone.addEventListener(eventName, function (event) {
+
+            event.preventDefault();
+            dropzone.classList.remove("dragover");
+
+        });
+
+    });
+
+    dropzone.addEventListener("drop", function (event) {
+
+        const file = event.dataTransfer.files[0];
+
+        if (file) {
+
+            handleFile(file);
+
+        }
+
+    });
+
+    // ==========================================
+    // OCR PROCESSING
+    // ==========================================
+
+    processBtn.addEventListener("click", runOCR);
+
+    async function runOCR() {
+
+        if (!selectedFile) {
+            alert("Please upload a document first.");
+            return;
+        }
+
+        processBtn.disabled = true;
+
+        processing.style.display = "block";
+        emptyState.style.display = "none";
+        resultContent.style.display = "none";
+
+        errorBox.style.display = "none";
+        warningBox.style.display = "none";
+
+        resultBadge.textContent = "Processing";
+        resultBadge.className = "badge";
+
+        progressBar.style.width = "20%";
+
+        document.getElementById("processingTitle").textContent =
+            "Preparing document...";
+
+        document.getElementById("processingText").textContent =
+            "Sending document to OCR engine.";
+
+        const formData = new FormData();
+
+        formData.append("file", selectedFile);
+
+        const profile = profileSelect.value;
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(() => controller.abort(), 120000);
+
+        try {
+
+            progressBar.style.width = "45%";
+
+            document.getElementById("processingTitle").textContent =
+                "Reading document...";
+
+            document.getElementById("processingText").textContent =
+                "OCR extraction is running.";
+
+            const response = await fetch(
+                `${API_URL}?profile=${encodeURIComponent(profile)}`,
+                {
+                    method: "POST",
+                    body: formData,
+                    signal: controller.signal
+                }
+            );
+
+            progressBar.style.width = "85%";
+
+            const result = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.detail || "OCR processing failed."
+                );
+
+            }
+
+            latestResult = result;
+
+            progressBar.style.width = "100%";
+
+            document.getElementById("processingTitle").textContent =
+                "Processing completed.";
+
+            document.getElementById("processingText").textContent =
+                "Result received from the OCR API.";
+
+            displayResults(result);
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+
+                showError("OCR request timed out. Please try again.");
+
+            } else {
+
+                showError(error.message);
+
+            }
+
+        } finally {
+
+            clearTimeout(timeout);
+
+            processBtn.disabled = false;
+
+            setTimeout(() => {
+                processing.style.display = "none";
+            }, 600);
+
+        }
+
+    }
+
+    // ==========================================
+    // DISPLAY RESULTS
+    // ==========================================
+
+    function displayResults(result) {
+
+        emptyState.style.display = "none";
+        resultContent.style.display = "block";
+
+        document.getElementById("documentType").textContent =
+            result.document_type || "Unknown";
+
+        document.getElementById("classification").textContent =
+            result.classification_confidence != null
+                ? (result.classification_confidence * 100).toFixed(0) + "%"
+                : "Not available";
+
+        document.getElementById("processingTime").textContent =
+            result.processing_time_ms + " ms";
+
+        jsonOutput.textContent =
+            JSON.stringify(result, null, 4);
+
+        if (result.review_required) {
+
+            resultBadge.textContent = "Review Required";
+            resultBadge.className = "badge warning";
+
+            warningBox.style.display = "block";
+
+            warningBox.textContent =
+                "Some information could not be safely verified. " +
+                "Review these fields: " +
+                (result.review_fields || []).join(", ");
+
+        } else {
+
+            resultBadge.textContent = "Completed";
+            resultBadge.className = "badge success";
+
+            warningBox.style.display = "none";
+
+        }
+
+    }
+
+    // ==========================================
+    // ERROR HANDLING
+    // ==========================================
+
+    function showError(message) {
+
+        errorBox.style.display = "block";
+        errorBox.textContent = message;
+
+        resultBadge.textContent = "Failed";
+        resultBadge.className = "badge danger";
+
+        emptyState.style.display = "none";
+
+    }
+
+    // ==========================================
+    // COPY JSON
+    // ==========================================
+
+    document.getElementById("copyBtn").addEventListener(
+        "click",
+        async function () {
+
+            if (!latestResult) return;
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    JSON.stringify(latestResult, null, 4)
+                );
+
+                this.textContent = "Copied!";
+
+                setTimeout(() => {
+                    this.textContent = "Copy JSON";
+                }, 1500);
+
+            } catch (error) {
+
+                alert("Unable to copy JSON. Please check browser permissions.");
+
+            }
+
+        }
+    );
+
+    // ==========================================
+    // DOWNLOAD JSON
+    // ==========================================
+
+    document.getElementById("downloadBtn").addEventListener(
+        "click",
+        function () {
+
+            if (!latestResult) return;
+
+            downloadFile(
+                JSON.stringify(latestResult, null, 4),
+                "neuroocr-result.json",
+                "application/json"
+            );
+
+        }
+    );
+
+    // ==========================================
+    // DOWNLOAD RAW TEXT
+    // ==========================================
+
+    document.getElementById("textBtn").addEventListener(
+        "click",
+        function () {
+
+            if (!latestResult) return;
+
+            const text = latestResult.full_transcription || "";
+
+            downloadFile(
+                text,
+                "neuroocr-extracted-text.txt",
+                "text/plain"
+            );
+
+        }
+    );
+
+    // ==========================================
+    // DOWNLOAD HELPER
+    // ==========================================
+
+    function downloadFile(content, filename, mimeType) {
+
+        const blob = new Blob([content], {
+            type: mimeType
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = filename;
+
+        document.body.appendChild(link);
+
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+    }
+
+    // ==========================================
+    // RESET WORKSPACE
+    // ==========================================
+
+    resetBtn.addEventListener("click", function () {
+
+        selectedFile = null;
+        latestResult = null;
+
+        fileInput.value = "";
+
+        fileInfo.style.display = "none";
+
+        preview.style.display = "none";
+        preview.replaceChildren();
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        processing.style.display = "none";
+
+        errorBox.style.display = "none";
+        warningBox.style.display = "none";
+
+        resultContent.style.display = "none";
+        emptyState.style.display = "flex";
+
+        resultBadge.textContent = "Waiting";
+        resultBadge.className = "badge";
+
+        processBtn.disabled = true;
+
+        progressBar.style.width = "0%";
+
+    });
+
+</script>
+
+</body>
+</html>
